@@ -24,8 +24,11 @@ func TestConcurrentRegister(t *testing.T) {
 func TestReRegisterTransfersOwnership(t *testing.T) {
 	store := NewTokenStore()
 	store.Register("token-1", "userA")
-	store.Register("token-1", "userB")
+	prev, transferred := store.Register("token-1", "userB")
 
+	if !transferred || prev != "userA" {
+		t.Errorf("이전 보고가 틀림: prev=%s, transferred=%v", prev, transferred)
+	}
 	if got := store.userOf("token-1"); got != "userB" {
 		t.Errorf("소유자가 이전되지 않음: got %s, want userB", got)
 	}
